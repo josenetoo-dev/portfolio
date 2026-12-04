@@ -553,6 +553,12 @@ h1 {
   }
 }
 /* Content */
+.page-title {
+  padding-top: 96px;
+  font-size: clamp(42px, 7vw, 82px);
+  letter-spacing: -0.06em;
+  line-height: 1.1;
+}
 .section {
   padding: 100px 0;
   border-top: 1px solid var(--line);

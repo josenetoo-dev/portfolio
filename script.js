@@ -51,7 +51,10 @@ if ("IntersectionObserver" in window) {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         sectionLinks.forEach((link) => {
-          if (link.hash === `#${entry.target.id}`)
+          if (
+            link.hash === `#${entry.target.id}` &&
+            new URL(link.href).pathname === window.location.pathname
+          )
             link.setAttribute("aria-current", "location");
           else link.removeAttribute("aria-current");
         });

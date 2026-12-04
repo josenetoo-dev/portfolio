@@ -61,7 +61,7 @@ const server = http.createServer((req, res) => {
           await page.goto(url);
           await page.evaluate(() => document.fonts.ready);
           assert.equal(await page.locator("h1").innerText(), "José Neto.");
-          assert.equal(await page.locator(".project").count(), 3);
+          assert.equal(await page.locator(".project").count(), 1);
           const overflow = await page.evaluate(
             () => document.documentElement.scrollWidth > innerWidth,
           );
@@ -159,8 +159,10 @@ const server = http.createServer((req, res) => {
           true,
         );
         await toggle.click();
-        await page.locator('.nav a[href="#projetos"]').click();
-        assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+        await page.locator('.nav a[href="projetos.html"]').click();
+        assert.equal(new URL(page.url()).pathname, "/projetos.html");
+        assert.equal(await page.locator(".project").count(), 3);
+        await page.goto(url + "/trajetoria.html");
         await page.locator("[data-certificate]").first().click();
         assert.equal(
           await page.locator("dialog").evaluate((el) => el.open),

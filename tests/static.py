@@ -24,15 +24,19 @@ class Document(HTMLParser):
         if tag == 'a' and attrs.get('target') == '_blank':
             assert {'noopener','noreferrer'} <= set(attrs.get('rel', '').split()), 'Unsafe external target'
 
-doc = Document(); doc.feed(ROOT.joinpath('index.html').read_text())
-assert doc.lang == 'pt-BR' and doc.h1 == 1
-assert len(doc.ids) == len(set(doc.ids)), 'Duplicate IDs'
-for link in doc.links:
-    parts = urlparse(link)
-    if parts.scheme: continue
-    if parts.path: assert ROOT.joinpath(unquote(parts.path)).is_file(), f'Missing file: {link}'
-    if parts.fragment: assert parts.fragment in doc.ids, f'Missing anchor: {link}'
-assert doc.metas.get('description') and doc.metas.get('og:image')
+for html in ROOT.glob('*.html'):
+    doc = Document(); doc.feed(html.read_text())
+    assert doc.lang == 'pt-BR' and doc.h1 == 1, html
+    assert len(doc.ids) == len(set(doc.ids)), f'Duplicate IDs: {html}'
+    for link in doc.links:
+        parts = urlparse(link)
+        if parts.scheme: continue
+        target = ROOT / unquote(parts.path) if parts.path else html
+        assert target.is_file(), f'Missing file: {link}'
+        if parts.fragment:
+            other = Document(); other.feed(target.read_text())
+            assert parts.fragment in other.ids, f'Missing anchor: {link}'
+    assert doc.metas.get('description') and doc.metas.get('og:image'), html
 for path in ROOT.glob('assets/**/*.svg'): ET.parse(path)
 ET.parse(ROOT/'sitemap.xml')
 json.loads(ROOT.joinpath('vercel.json').read_text())
