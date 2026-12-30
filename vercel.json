@@ -4,6 +4,12 @@
   "buildCommand": null,
   "outputDirectory": ".",
   "installCommand": "echo 'Static site: no runtime dependencies'",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/maintenance.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
